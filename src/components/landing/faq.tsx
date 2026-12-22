@@ -35,7 +35,10 @@ export function Faq() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
-    <section id="faq" className="scroll-mt-16 border-t border-line bg-panel">
+    <section
+      id="faq"
+      className="scroll-mt-16 border-t border-line bg-panel/80 backdrop-blur-sm"
+    >
       <div className="mx-auto max-w-4xl px-6 py-28 sm:px-12 sm:py-40 lg:px-20">
         <Reveal>
           <div className="text-center">

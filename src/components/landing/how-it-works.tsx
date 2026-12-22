@@ -21,7 +21,10 @@ const steps: Step[] = [
 
 export function HowItWorks() {
   return (
-    <section id="how-it-works" className="scroll-mt-16 border-t border-line bg-panel">
+    <section
+      id="how-it-works"
+      className="scroll-mt-16 border-t border-line bg-panel/80 backdrop-blur-sm"
+    >
       <div className="w-full px-6 py-28 sm:px-12 sm:py-40 lg:px-20">
         <Reveal>
           <div className="mx-auto max-w-2xl text-center">

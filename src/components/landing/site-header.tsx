@@ -48,7 +48,7 @@ export function SiteHeader() {
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
         scrolled
-          ? "border-b border-line bg-background/90 backdrop-blur-md"
+          ? "border-b border-line bg-background/75 backdrop-blur-md"
           : "border-b border-transparent bg-transparent"
       }`}
     >
