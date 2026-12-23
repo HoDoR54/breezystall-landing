@@ -1,7 +1,9 @@
+import type { CmsFeatureItem } from "@/lib/cms";
+
 import { FeatureCard, type Feature } from "./feature-card";
 import { Reveal } from "./reveal";
 
-const features: Feature[] = [
+const fallbackFeatures: Feature[] = [
   {
     title: "Orders from every chat",
     description:
@@ -34,7 +36,19 @@ const features: Feature[] = [
   },
 ];
 
-export function Features() {
+export function Features({
+  features,
+}: {
+  features: CmsFeatureItem[] | null;
+}) {
+  const items: Feature[] =
+    features && features.length > 0
+      ? features.map((feature) => ({
+          title: feature.title,
+          description: feature.description ?? "",
+        }))
+      : fallbackFeatures;
+
   return (
     <section id="features" className="scroll-mt-16 border-t border-line">
       <div className="w-full px-6 py-28 sm:px-12 sm:py-40 lg:px-20">
@@ -47,7 +61,7 @@ export function Features() {
         </Reveal>
 
         <div className="mt-14 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
-          {features.map((feature, i) => (
+          {items.map((feature, i) => (
             <Reveal key={feature.title} delay={i * 0.07} className="bg-panel">
               <FeatureCard feature={feature} />
             </Reveal>

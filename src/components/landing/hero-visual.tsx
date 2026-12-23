@@ -3,7 +3,13 @@
 import Image from "next/image";
 import { useEffect, useRef } from "react";
 
-export function HeroVisual() {
+export function HeroVisual({
+  desktopImageUrl,
+  mobileImageUrl,
+}: {
+  desktopImageUrl?: string | null;
+  mobileImageUrl?: string | null;
+}) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const desktopRef = useRef<HTMLDivElement>(null);
   const phoneRef = useRef<HTMLDivElement>(null);
@@ -48,7 +54,7 @@ export function HeroVisual() {
     <div ref={wrapRef} className="relative mt-10 pb-16 sm:mt-0 sm:pb-20">
       <div ref={desktopRef} className="will-change-transform">
         <Image
-          src="/images/desktop.jpg"
+          src={desktopImageUrl ?? "/images/desktop.jpg"}
           alt="BreezyStall dashboard on desktop"
           width={1280}
           height={720}
@@ -62,7 +68,7 @@ export function HeroVisual() {
       >
         <div className="hero-float">
           <Image
-            src="/images/phone.jpg"
+            src={mobileImageUrl ?? "/images/phone.jpg"}
             alt="BreezyStall app on a phone"
             width={576}
             height={1280}

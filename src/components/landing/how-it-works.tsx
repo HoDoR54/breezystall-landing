@@ -1,7 +1,9 @@
+import type { CmsStepItem } from "@/lib/cms";
+
 import { Reveal } from "./reveal";
 import { StepCard, type Step } from "./step-card";
 
-const steps: Step[] = [
+const fallbackSteps: Step[] = [
   {
     title: "Connect your shop",
     description:
@@ -19,7 +21,19 @@ const steps: Step[] = [
   },
 ];
 
-export function HowItWorks() {
+export function HowItWorks({
+  steps,
+}: {
+  steps: CmsStepItem[] | null;
+}) {
+  const items: Step[] =
+    steps && steps.length > 0
+      ? steps.map((step) => ({
+          title: step.title,
+          description: step.description ?? "",
+        }))
+      : fallbackSteps;
+
   return (
     <section
       id="how-it-works"
@@ -35,7 +49,7 @@ export function HowItWorks() {
         </Reveal>
 
         <div className="mx-auto mt-16 grid max-w-5xl gap-10 md:grid-cols-3 md:gap-8">
-          {steps.map((step, i) => (
+          {items.map((step, i) => (
             <Reveal key={step.title} delay={i * 0.12}>
               <StepCard step={step} index={i} />
             </Reveal>

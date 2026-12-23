@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import type { CmsFaqItem } from "@/lib/cms";
 import { FaqEntry, type FaqItem } from "./faq-item";
 import { Reveal } from "./reveal";
 
-const faqs: FaqItem[] = [
+const fallbackFaqs: FaqItem[] = [
   {
     q: "Do customers need to install anything?",
     a: "No. They keep using Messenger, TikTok, Telegram or whichever chat app they already use. Your staff review orders in any mobile browser, no app store needed.",
@@ -31,8 +32,13 @@ const faqs: FaqItem[] = [
   },
 ];
 
-export function Faq() {
+export function Faq({ faqs }: { faqs: CmsFaqItem[] | null }) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
+
+  const items: FaqItem[] =
+    faqs && faqs.length > 0
+      ? faqs.map((faq) => ({ q: faq.question, a: faq.answer }))
+      : fallbackFaqs;
 
   return (
     <section
@@ -49,7 +55,7 @@ export function Faq() {
         </Reveal>
 
         <div className="mt-14 space-y-px overflow-hidden rounded-lg border border-line bg-line">
-          {faqs.map((faq, i) => (
+          {items.map((faq, i) => (
             <Reveal key={faq.q} delay={i * 0.05}>
               <FaqEntry
                 faq={faq}

@@ -9,7 +9,7 @@ const bricolage = Bricolage_Grotesque({
 
 export const metadata: Metadata = {
   title: {
-    default: "BreezyStall: Orders from Chat",
+    default: "BreezyStall",
     template: "%s | BreezyStall",
   },
   description:
