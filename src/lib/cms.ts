@@ -6,7 +6,10 @@ const API_BASE = `${(
 
 // Presigned R2 URLs expire after 15 minutes — keep the whole cache well
 // under that so stale responses never outlive the URLs they contain.
-const CMS_CACHE_LIFE = { stale: 60, revalidate: 300, expire: 600 };
+// `stale` must stay >= 300s (Next's MIN_SHELL_STALE): anything lower is
+// excluded from the App Shell and resolved in the prefetch stage, which
+// instant navigation treats like URL data accessed outside <Suspense>.
+const CMS_CACHE_LIFE = { stale: 300, revalidate: 300, expire: 600 };
 
 export interface CmsHome {
   headline: string;
