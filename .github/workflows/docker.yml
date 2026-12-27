@@ -16,8 +16,10 @@ jobs:
       matrix:
         include:
           - platform: linux/amd64
+            arch: amd64
             runner: ubuntu-latest
           - platform: linux/arm64
+            arch: arm64
             runner: ubuntu-24.04-arm
     runs-on: ${{ matrix.runner }}
 
@@ -53,7 +55,7 @@ jobs:
           context: .
           platforms: ${{ matrix.platform }}
           push: true
-          tags: ghcr.io/hodor54/breezystall-landing:${{ matrix.platform }}-${{ github.sha }}
+          tags: ghcr.io/hodor54/breezystall-landing:${{ matrix.arch }}-${{ github.sha }}
 
   merge:
     needs: build
@@ -72,5 +74,5 @@ jobs:
           docker buildx imagetools create \
             -t ghcr.io/hodor54/breezystall-landing:latest \
             -t ghcr.io/hodor54/breezystall-landing:${{ github.sha }} \
-            ghcr.io/hodor54/breezystall-landing:linux/amd64-${{ github.sha }} \
-            ghcr.io/hodor54/breezystall-landing:linux/arm64-${{ github.sha }}
+            ghcr.io/hodor54/breezystall-landing:amd64-${{ github.sha }} \
+            ghcr.io/hodor54/breezystall-landing:arm64-${{ github.sha }}
