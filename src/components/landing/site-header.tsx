@@ -1,20 +1,72 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { MouseEvent } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { Logo } from "./logo";
 import { navLinks as links } from "./nav-links";
 
-// TODO: point Login at the shop-facing app URL when it exists.
-const LOGIN_URL = "#";
+// TODO: point auth links at the shop-facing app URL when it exists.
+const LOGIN_URL = "/login";
 
 const linkClass =
   "text-sm text-muted transition-colors hover:text-brand-400";
 
 export function SiteHeader() {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [pendingScroll, setPendingScroll] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState<string | null>(null);
+
+  // Section anchors only exist on the home page. Off it, remember the target
+  // and scroll once navigation lands — the URL never carries the hash.
+  const scrollToSection = (hash: string) => (e: MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    setOpen(false);
+
+    if (pathname === "/") {
+      document.querySelector(hash)?.scrollIntoView();
+      return;
+    }
+
+    setPendingScroll(hash);
+    router.push("/");
+  };
+
+  const sectionHref = (hash: string) =>
+    pathname === "/" ? hash : "/";
+
+  useEffect(() => {
+    if (pathname !== "/" || pendingScroll === null) return;
+
+    const hash = pendingScroll;
+    let attempts = 0;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout>;
+
+    const tryScroll = () => {
+      if (cancelled) return;
+      const el = document.querySelector(hash);
+      if (el) {
+        el.scrollIntoView();
+        setPendingScroll(null);
+      } else if (++attempts < 30) {
+        timer = setTimeout(tryScroll, 100);
+      } else {
+        setPendingScroll(null);
+      }
+    };
+
+    tryScroll();
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [pathname, pendingScroll]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -54,16 +106,17 @@ export function SiteHeader() {
     >
       <div className="flex h-16 w-full items-center justify-between px-6 sm:px-12 lg:px-20">
         <div className="flex items-center gap-10">
-          <a href="#" className="flex items-center gap-2.5">
+          <Link href="/" className="flex items-center gap-2.5">
             <Logo className="h-7 w-7" />
             <span className="font-serif text-xl tracking-wide">BreezyStall</span>
-          </a>
+          </Link>
 
           <nav className="hidden items-center gap-8 md:flex">
             {links.map((link) => (
               <a
                 key={link.href}
-                href={link.href}
+                href={sectionHref(link.href)}
+                onClick={scrollToSection(link.href)}
                 className={
                   active === link.href
                     ? "text-sm font-medium text-foreground transition-colors hover:text-brand-400"
@@ -77,7 +130,11 @@ export function SiteHeader() {
         </div>
 
         <div className="hidden items-center gap-8 md:flex">
-          <a href="#demo" className={linkClass}>
+          <a
+            href={sectionHref("#demo")}
+            onClick={scrollToSection("#demo")}
+            className={linkClass}
+          >
             Contact
           </a>
           <a href={LOGIN_URL} className={linkClass}>
@@ -101,8 +158,8 @@ export function SiteHeader() {
             {links.map((link) => (
               <a
                 key={link.href}
-                href={link.href}
-                onClick={() => setOpen(false)}
+                href={sectionHref(link.href)}
+                onClick={scrollToSection(link.href)}
                 className={`rounded-md px-3 py-2 text-sm hover:bg-panel hover:text-brand-400 ${
                   active === link.href
                     ? "font-medium text-foreground"
@@ -113,8 +170,8 @@ export function SiteHeader() {
               </a>
             ))}
             <a
-              href="#demo"
-              onClick={() => setOpen(false)}
+              href={sectionHref("#demo")}
+              onClick={scrollToSection("#demo")}
               className="rounded-md px-3 py-2 text-sm text-muted hover:bg-panel hover:text-brand-400"
             >
               Contact

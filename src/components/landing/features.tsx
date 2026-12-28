@@ -62,7 +62,11 @@ export function Features({
 
         <div className="mt-14 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
           {items.map((feature, i) => (
-            <Reveal key={feature.title} delay={i * 0.07} className="bg-panel">
+            <Reveal
+              key={feature.title}
+              delay={i * 0.07}
+              className="h-full bg-panel"
+            >
               <FeatureCard feature={feature} />
             </Reveal>
           ))}
