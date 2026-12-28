@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import type { FormEvent } from "react";
+import { submitDemoRequest } from "@/lib/demo";
+import { authErrorMessage } from "@/lib/auth";
 import { FormField } from "./form-field";
 import { Reveal } from "./reveal";
 
@@ -10,11 +12,29 @@ const inputClass =
 
 export function DemoForm() {
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    // TODO: wire to the demo-request endpoint when the backend supports it.
-    setSubmitted(true);
+    setError(null);
+    setSubmitting(true);
+
+    const form = new FormData(e.currentTarget);
+    try {
+      await submitDemoRequest({
+        name: String(form.get("name") ?? ""),
+        shopName: String(form.get("shopName") ?? ""),
+        phone: String(form.get("phone") ?? ""),
+        email: String(form.get("email") ?? ""),
+        message: String(form.get("message") ?? "") || undefined,
+      });
+      setSubmitted(true);
+    } catch (err) {
+      setError(authErrorMessage(err));
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -77,11 +97,12 @@ export function DemoForm() {
                     className={inputClass}
                   />
                 </FormField>
-                <FormField id="email" label="Email" optional>
+                <FormField id="email" label="Email">
                   <input
                     id="email"
                     name="email"
                     type="email"
+                    required
                     placeholder="you@example.com"
                     className={inputClass}
                   />
@@ -96,11 +117,17 @@ export function DemoForm() {
                   className={inputClass}
                 />
               </FormField>
+              {error && (
+                <p className="text-sm text-red-400" role="alert">
+                  {error}
+                </p>
+              )}
               <button
                 type="submit"
-                className="w-full rounded-md bg-foreground px-6 py-3 text-sm font-semibold text-background transition-colors hover:bg-foreground/90"
+                disabled={submitting}
+                className="w-full rounded-md bg-foreground px-6 py-3 text-sm font-semibold text-background transition-colors hover:bg-foreground/90 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                Request my demo
+                {submitting ? "Sending…" : "Request my demo"}
               </button>
             </form>
           )}
