@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { FooterColumn, type FooterLink } from "./footer-column";
 import { Logo } from "./logo";
 
@@ -25,10 +26,10 @@ export function SiteFooter() {
       <div className="w-full px-6 pb-10 pt-24 sm:px-12 sm:pt-32 lg:px-20">
         <div className="grid gap-12 md:grid-cols-[1.2fr_repeat(2,1fr)]">
           <div>
-            <a href="#" className="flex items-center gap-2.5">
+            <Link href="/#top" className="flex items-center gap-2.5">
               <Logo className="h-8 w-8" />
               <span className="font-serif text-2xl tracking-wide">BreezyStall</span>
-            </a>
+            </Link>
             <p className="mt-4 max-w-xs text-base leading-7 text-muted">
               Chat-to-order for shops on Messenger, TikTok, Telegram and more.
             </p>

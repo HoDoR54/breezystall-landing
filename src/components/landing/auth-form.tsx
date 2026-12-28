@@ -5,6 +5,13 @@ import { ArrowLeft } from "lucide-react";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import type { CmsHome } from "@/lib/cms";
+import {
+  authErrorMessage,
+  loginTenant,
+  signupTenant,
+  tenantAppLoginUrl,
+} from "@/lib/auth";
+import type { TenantAuthSession } from "@/lib/auth";
 import { FormField } from "./form-field";
 
 const inputClass =
@@ -20,13 +27,49 @@ export function AuthForm({
   mode: "login" | "signup";
   home: CmsHome | null;
 }) {
-  const [submitted, setSubmitted] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const isLogin = mode === "login";
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    // TODO: wire to the auth endpoints when the backend supports them.
-    setSubmitted(true);
+    const data = new FormData(e.currentTarget);
+    const email = String(data.get("email") ?? "").trim();
+    const password = String(data.get("password") ?? "");
+
+    setPending(true);
+    setError(null);
+    // Open the tab synchronously so popup blockers don't eat it after the
+    // async call; it's blank until the session handoff URL is ready.
+    const newTab = window.open("", "_blank");
+    try {
+      let tenantSlug: string;
+      let session: TenantAuthSession;
+      if (isLogin) {
+        tenantSlug = String(data.get("shop") ?? "").trim();
+        session = await loginTenant(tenantSlug, email, password);
+      } else {
+        const result = await signupTenant(
+          String(data.get("name") ?? "").trim(),
+          String(data.get("shopName") ?? "").trim(),
+          email,
+          password,
+        );
+        tenantSlug = result.tenantSlug;
+        session = result.session;
+      }
+      const url = tenantAppLoginUrl(tenantSlug, session);
+      if (newTab) {
+        newTab.location.href = url;
+      } else {
+        window.location.assign(url);
+      }
+      setPending(false);
+    } catch (err) {
+      newTab?.close();
+      setError(authErrorMessage(err));
+      setPending(false);
+    }
   }
 
   return (
@@ -57,20 +100,7 @@ export function AuthForm({
 
       <div className="flex flex-col justify-center px-6 pb-16 pt-28 sm:px-12 lg:pl-10 lg:pr-20">
         <div className="w-full max-w-md rounded-lg border border-line bg-panel p-6 sm:p-8">
-          {submitted ? (
-            <div className="py-10 text-center">
-              <h1 className="font-serif text-2xl">
-                {isLogin ? "Welcome back" : "Account created"}
-              </h1>
-              <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-muted">
-                {isLogin
-                  ? "You're signed in. This is a UI-only preview for now."
-                  : "Your account is ready. This is a UI-only preview for now."}
-              </p>
-            </div>
-          ) : (
-            <>
-              <div className="mb-6">
+            <div className="mb-6">
                 <h1 className="font-serif text-3xl">
                   {isLogin ? "Log in to BreezyStall" : "Create your account"}
                 </h1>
@@ -82,6 +112,20 @@ export function AuthForm({
               </div>
 
               <form onSubmit={handleSubmit} className="space-y-4">
+                {isLogin && (
+                  <FormField id="shop" label="Shop">
+                    <input
+                      id="shop"
+                      name="shop"
+                      type="text"
+                      required
+                      autoComplete="organization"
+                      placeholder="your-shop"
+                      className={inputClass}
+                    />
+                  </FormField>
+                )}
+
                 {!isLogin && (
                   <div className="grid gap-4 sm:grid-cols-2">
                     <FormField id="name" label="Your name">
@@ -90,6 +134,7 @@ export function AuthForm({
                         name="name"
                         type="text"
                         required
+                        autoComplete="name"
                         placeholder="Daw Khin Mar"
                         className={inputClass}
                       />
@@ -100,6 +145,7 @@ export function AuthForm({
                         name="shopName"
                         type="text"
                         required
+                        autoComplete="organization"
                         placeholder="Shwe Sin Min Store"
                         className={inputClass}
                       />
@@ -113,6 +159,7 @@ export function AuthForm({
                     name="email"
                     type="email"
                     required
+                    autoComplete="email"
                     placeholder="you@example.com"
                     className={inputClass}
                   />
@@ -124,6 +171,8 @@ export function AuthForm({
                     name="password"
                     type="password"
                     required
+                    minLength={isLogin ? undefined : 8}
+                    autoComplete={isLogin ? "current-password" : "new-password"}
                     placeholder="••••••••"
                     className={inputClass}
                   />
@@ -140,8 +189,20 @@ export function AuthForm({
                   </div>
                 )}
 
-                <button type="submit" className={submitClass}>
-                  {isLogin ? "Log in" : "Create account"}
+                {error && (
+                  <p role="alert" className="text-sm text-red-400">
+                    {error}
+                  </p>
+                )}
+
+                <button type="submit" className={submitClass} disabled={pending}>
+                  {pending
+                    ? isLogin
+                      ? "Logging in…"
+                      : "Creating account…"
+                    : isLogin
+                      ? "Log in"
+                      : "Create account"}
                 </button>
               </form>
 
@@ -154,8 +215,6 @@ export function AuthForm({
                   {isLogin ? "Sign up" : "Log in"}
                 </Link>
               </p>
-            </>
-          )}
         </div>
       </div>
     </section>

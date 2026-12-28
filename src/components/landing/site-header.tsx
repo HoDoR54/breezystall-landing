@@ -106,7 +106,18 @@ export function SiteHeader() {
     >
       <div className="flex h-16 w-full items-center justify-between px-6 sm:px-12 lg:px-20">
         <div className="flex items-center gap-10">
-          <Link href="/" className="flex items-center gap-2.5">
+          <Link
+            href="/#top"
+            className="flex items-center gap-2.5"
+            onClick={(e) => {
+              if (pathname !== "/") return;
+              e.preventDefault();
+              setOpen(false);
+              document
+                .getElementById("top")
+                ?.scrollIntoView({ behavior: "smooth" });
+            }}
+          >
             <Logo className="h-7 w-7" />
             <span className="font-serif text-xl tracking-wide">BreezyStall</span>
           </Link>

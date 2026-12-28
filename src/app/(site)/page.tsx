@@ -22,13 +22,13 @@ export default async function Home() {
   ]);
 
   return (
-    <>
+    <div id="top">
       <Hero home={home} />
       <Features features={features} />
       <HowItWorks steps={steps} />
       <Pricing plans={plans} />
       <Faq faqs={faqs} />
       <DemoForm />
-    </>
+    </div>
   );
 }
